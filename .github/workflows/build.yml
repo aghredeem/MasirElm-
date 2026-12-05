@@ -1,0 +1,78 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: دریافت فایل‌های پروژه
+        uses: actions/checkout@v4
+
+      - name: نصب Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: آماده‌سازی Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: دادن مجوز اجرا به Gradle Wrapper
+        run: chmod +x gradlew
+
+      - name: ساخت APK آزمایشی
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: بارگذاری فایل APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: masirelm-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+۱۵. کنترل نهایی ساختار GitHub
+ساختار نهایی پروژه باید حداقل به این شکل باشد:
+
+MasirElm/
+├── .github/
+│   └── workflows/
+│       └── build.yml
+├── app/
+│   ├── proguard-rules.pro
+│   ├── build.gradle.kts
+│   └── src/
+│       └── main/
+│           ├── AndroidManifest.xml
+│           ├── java/com/masirelm/app/
+│           │   ├── MainActivity.kt
+│           │   ├── theme/
+│           │   │   ├── Color.kt
+│           │   │   └── Theme.kt
+│           │   └── ui/
+│           │       ├── about/AboutScreen.kt
+│           │       ├── consult/ConsultFormScreen.kt
+│           │       ├── consult/ConsultViewModel.kt
+│           │       ├── home/HomeScreen.kt
+│           │       ├── navigation/AppNavGraph.kt
+│           │       ├── obstacles/ObstaclesScreen.kt
+│           │       └── quiz/QuizScreen.kt
+│           └── res/
+│               └── values/
+│                   ├── strings.xml
+│                   └── styles.xml
+├── gradle/
+│   ├── libs.versions.toml
+│   └── wrapper/
+│       ├── gradle-wrapper.jar
+│       └── gradle-wrapper.properties
+├── build.gradle.kts
+├── settings.gradle.kts
+├── gradlew
+└── gradlew.bat
